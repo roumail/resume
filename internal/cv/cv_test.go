@@ -41,9 +41,19 @@ func TestHTMLOfSampleCV(t *testing.T) {
 }
 
 func TestMissingDataFileIsNamed(t *testing.T) {
-	t.Chdir(t.TempDir())
+	w := newWorld(t)
+	w.git("cv-data", "rm", "-q", "data/og_tags.json")
 	status, _, stderr := cv(t, "html")
 	if status != 1 || !strings.Contains(stderr, "data/og_tags.json") {
 		t.Errorf("exit %d: %s", status, stderr)
+	}
+}
+
+func TestUnknownCommandShowsUsage(t *testing.T) {
+	for _, args := range [][]string{{}, {"build"}, {"build", "a", "b"}, {"publish", "now"}} {
+		status, _, stderr := cv(t, args...)
+		if status != 1 || !strings.Contains(stderr, "cv build NAME") {
+			t.Errorf("%q: exit %d: %s", args, status, stderr)
+		}
 	}
 }
