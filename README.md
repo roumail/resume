@@ -8,17 +8,13 @@ content is rendered to `html` and served locally using `jekyll` and converted to
 
 To install the package for local work, you can use `uv pip install -e ."[dev]"`.
 
-## Releasing a new package version
+## Using it
 
-Use `git tag -a "v{VERSION_NUMBER}" -m "{MESSAGE}"` to create a tag and push it.
-
-This push will be detected by the github action `release.yaml` and an artifact
-would be released for this version.
-
-## Updating CV online and getting a local copy.
-
-Refer to the [`cv-data`](https://github.com/roumail/cv-data) repository for
-instructions on how to do this.
+`generate-resume --data-dir data --output-dir output` renders the made-up sample
+CV in `data/`. Real CVs live in the private
+[`cv-data`](https://github.com/roumail/cv-data) repository. Its script installs
+this package from `main`, so a pushed change is used by the next CV. There are no
+versioned releases.
 
 ## Useful commands
 * Installing tools and packages 
@@ -28,7 +24,6 @@ instructions on how to do this.
     * source .venv/activate/bin
     * uv pip install -e .
     * uv pip install build
-* python -m release (to bump)
 * python -m build (after having run uv pip install build)
 * Check the sdist and dist `tar -tvf dist/resume-0.1.2.tar.gz` by looking at this for sdist and site-packages for the result of installing from the wheel
 
