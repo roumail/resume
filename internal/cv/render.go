@@ -26,6 +26,7 @@ type content struct {
 		Tags struct {
 			Titles   []string
 			Location string
+			Contact  string // page to link to instead of showing Email
 			Email    string
 			Website  string
 			LinkedIn string

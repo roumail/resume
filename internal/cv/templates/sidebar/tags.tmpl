@@ -3,7 +3,7 @@
 </p>
 <p style="margin: 0;">{{.Location}}</p>
 <p style="margin: 0;">
-  {{.Email}} |
+  {{if .Contact}}<a href="{{.Contact}}">Contact me</a>{{else}}{{.Email}}{{end}} |
   <a href="{{.Website}}">Personal website</a> |
   <a href="{{.LinkedIn}}">Linkedin</a> |
   <a href="{{.GitHub}}">Github</a>

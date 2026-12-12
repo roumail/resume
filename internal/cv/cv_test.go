@@ -40,6 +40,22 @@ func TestHTMLOfSampleCV(t *testing.T) {
 	equal(t, "page", got, want)
 }
 
+func TestContactLinkReplacesEmail(t *testing.T) {
+	w := newWorld(t)
+	w.write("cv-data/data/sidebar/sidebar.json",
+		`{"tags": {"email": "alex.example@example.com", "contact": "https://example.com/contact/"}}`)
+	status, page, stderr := cv(t, "html")
+	if status != 0 {
+		t.Fatalf("exit %d: %s", status, stderr)
+	}
+	if !strings.Contains(page, `<a href="https://example.com/contact/">Contact me</a> |`) {
+		t.Error("the page has no contact link")
+	}
+	if strings.Contains(page, "alex.example@example.com") {
+		t.Error("the page shows the email address")
+	}
+}
+
 func TestMissingDataFileIsNamed(t *testing.T) {
 	w := newWorld(t)
 	w.git("cv-data", "rm", "-q", "data/og_tags.json")
