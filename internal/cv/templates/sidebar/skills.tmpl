@@ -1,0 +1,11 @@
+<h2>Technical competencies</h2>
+<table class="competency-list">
+  {{- range .}}
+    <tr class="competency-item">
+      <td class="competency-key">{{.Key}}:</td>
+      <td class="competency-value">
+        {{.Value}}
+      </td>
+    </tr>
+  {{- end}}
+</table>

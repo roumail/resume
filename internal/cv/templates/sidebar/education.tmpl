@@ -1,0 +1,11 @@
+<h2>Education</h2>
+{{- range .}}
+  <div class="sidebar-edu-entry">
+    <strong>{{.Degree}}</strong> - <span>{{.Institution}}</span> - <span>{{.Year}}</span>
+    <ul class="sidebar-edu-comments">
+      {{- range .Comments}}
+        <li>{{.}}</li>
+      {{- end}}
+    </ul>
+  </div>
+{{- end}}

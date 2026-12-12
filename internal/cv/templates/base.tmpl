@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>{{.Title}}</title>
+    {{template "og_tags.tmpl" .}}
+  <style type="text/css">
+    {{template "styles.css"}}
+  </style>
+</head>
+<body>
+    <div class="sidebar">
+        {{template "sidebar/tags.tmpl" .Sidebar.Tags}}
+        {{template "sidebar/education.tmpl" .Sidebar.Education}}
+        {{template "sidebar/skills.tmpl" .Sidebar.Competencies}}
+        {{template "sidebar/personal_details.tmpl" .Sidebar.PersonalDetails}}
+    </div>
+    <div class="main-content">
+        <h1>{{.Title}}</h1>
+        {{template "main_content/summary.tmpl" .Summary}}
+        {{template "main_content/job_history.tmpl" .Jobs}}
+        {{- range .Sections}}
+            {{template "main_content/project_listing.tmpl" .}}
+        {{- end}}
+    </div>
+</body>
+</html>
