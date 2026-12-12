@@ -1,0 +1,8 @@
+<h2>Job History</h2>
+<ul>
+  {{- range .}}
+    <li>
+      <strong>{{.Title}}</strong> at {{.Company}} | <em>{{.Start}} - {{.End}}</em>
+    </li>
+  {{- end}}
+</ul>

@@ -1,0 +1,49 @@
+package cv
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func cv(t *testing.T, args ...string) (status int, stdout, stderr string) {
+	t.Helper()
+	var out, errs strings.Builder
+	status = Main(args, &out, &errs)
+	return status, out.String(), errs.String()
+}
+
+func equal(t *testing.T, what, got, want string) {
+	t.Helper()
+	if got != want {
+		t.Errorf("%s:\ngot:  %q\nwant: %q", what, got, want)
+	}
+}
+
+func read(t *testing.T, path ...string) string {
+	t.Helper()
+	b, err := os.ReadFile(filepath.Join(path...))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
+}
+
+func TestHTMLOfSampleCV(t *testing.T) {
+	want := read(t, "testdata/sample.html")
+	t.Chdir("../..")
+	status, got, stderr := cv(t, "html")
+	if status != 0 {
+		t.Fatalf("exit %d: %s", status, stderr)
+	}
+	equal(t, "page", got, want)
+}
+
+func TestMissingDataFileIsNamed(t *testing.T) {
+	t.Chdir(t.TempDir())
+	status, _, stderr := cv(t, "html")
+	if status != 1 || !strings.Contains(stderr, "data/og_tags.json") {
+		t.Errorf("exit %d: %s", status, stderr)
+	}
+}

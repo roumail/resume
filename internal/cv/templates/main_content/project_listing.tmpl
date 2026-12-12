@@ -1,0 +1,33 @@
+<h2>{{.Title}}</h2>
+{{- range .Items}}
+  <div class="cv-entry">
+    <h3 class="project-title">
+      {{- if .URL}}
+        <a href="{{.URL}}" target="_blank">{{.Title}}</a>
+      {{- else}}
+        {{.Title}}
+      {{- end}}
+    </h3>
+    {{- if or .Role .Duration}}
+      <div class="table-without-border">
+        <div class="table-row">
+          {{- if .Role}}
+            <div class="table-cell">
+              <p>{{.Role}}</p>
+            </div>
+          {{- end}}
+          {{- if .Duration}}
+            <div class="table-cell">
+              <p>{{.Duration}}</p>
+            </div>
+          {{- end}}
+        </div>
+      </div>
+    {{- end}}
+    <ul class="project-details">
+      {{- range .Details}}
+        <li>{{.}}</li>
+      {{- end}}
+    </ul>
+  </div>
+{{- end}}
