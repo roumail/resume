@@ -12,8 +12,8 @@ import (
 )
 
 // world is a directory with clones of cv-data and markdown-cv, where GitHub
-// is replaced by bare repositories and a gh that logs its calls, and the
-// website by a local server. The test runs in the cv-data clone.
+// is replaced by bare repositories and a gh that logs its calls, and GitHub
+// Pages by a server of markdown-cv. The test runs in the cv-data clone.
 type world struct {
 	t   *testing.T
 	dir string
@@ -49,13 +49,13 @@ func newWorld(t *testing.T) world {
 		t.Fatal(err)
 	}
 	w.write("markdown-cv/index.html", "old page")
+	w.write("markdown-cv/resume.pdf", "old PDF")
 	for _, repo := range []string{"cv-data", "markdown-cv"} {
 		w.git(repo, "add", ".")
 		w.git(repo, "commit", "-q", "-m", "first")
 		w.git(repo, "push", "-q", "origin", "main")
 	}
 
-	w.write("website.pdf", "old PDF")
 	w.command("wkhtmltopdf", `for last; do in=$out out=$last; done
 { echo PDF of; cat "$in"; } >"$out"`)
 	w.command("gh", `echo "$*" | sed "s| /.*/| |" >>"$WORLD/log"
@@ -63,17 +63,15 @@ for last; do :; done
 case "$*" in
   "release upload"*) cp "$last" "$WORLD/released.pdf" ;;
   "release view --repo roumail/resume"*) echo v2.0.0 ;;
-  "release view --repo roumail/roumail.github.io"*) echo v1.2.3 ;;
-  "workflow run"*) [ -n "$DEPLOY_FAILS" ] || cp "$WORLD/released.pdf" "$WORLD/website.pdf" ;;
 esac`)
 	t.Setenv("WORLD", dir)
 	t.Setenv("PATH", w.path("bin")+string(os.PathListSeparator)+os.Getenv("PATH"))
 
-	site := httptest.NewServer(http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
-		http.ServeFile(rw, r, w.path("website.pdf"))
+	pages := httptest.NewServer(http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
+		rw.Write([]byte(w.publicPDF()))
 	}))
-	t.Cleanup(site.Close)
-	set(t, &websitePDF, site.URL)
+	t.Cleanup(pages.Close)
+	set(t, &publicPDF, pages.URL)
 	set(t, &deployWait, 200*time.Millisecond)
 	set(t, &deployRetry, 10*time.Millisecond)
 	set(t, &version, "v2.0.0")
@@ -118,11 +116,13 @@ func (w world) git(dir string, args ...string) string {
 }
 
 func (w world) publicPage() string { return w.git("github/markdown-cv.git", "show", "main:index.html") }
+func (w world) publicPDF() string  { return w.git("github/markdown-cv.git", "show", "main:resume.pdf") }
 func (w world) pushed() string     { return w.git("github/cv-data.git", "log", "--format=%s", "main") }
 
 func (w world) nothingWentOnline() {
 	w.t.Helper()
 	equal(w.t, "public page", w.publicPage(), "old page")
+	equal(w.t, "public PDF", w.publicPDF(), "old PDF")
 	equal(w.t, "commits on GitHub", w.pushed(), "first\n")
 	if _, err := os.Stat(w.path("released.pdf")); err == nil {
 		w.t.Error("a PDF was released")
@@ -159,20 +159,21 @@ func TestPublishUpdatesEveryPlace(t *testing.T) {
 	if !strings.Contains(w.publicPage(), "<p>New summary</p>") {
 		t.Error("the public page is old")
 	}
-	equal(t, "website's PDF", read(t, w.path("website.pdf")), "PDF of\n"+w.publicPage())
+	equal(t, "public PDF", w.publicPDF(), "PDF of\n"+w.publicPage())
+	equal(t, "released PDF", read(t, w.path("released.pdf")), w.publicPDF())
 	equal(t, "gh calls", read(t, w.path("log")), `release view --repo roumail/resume --json tagName --jq .tagName
 release upload cv --repo roumail/markdown-cv --clobber resume.pdf
-release view --repo roumail/roumail.github.io --json tagName --jq .tagName
-workflow run deploy.yml --repo roumail/roumail.github.io --field tag=v1.2.3
 `)
-	equal(t, "stdout", stdout, "Live: "+websitePDF+"\n")
+	equal(t, "stdout", stdout, "Live: "+publicPDF+"\n")
 }
 
-func TestPublishReportsWebsiteThatStaysOld(t *testing.T) {
+func TestPublishReportsPDFThatStaysOld(t *testing.T) {
 	newWorld(t)
-	t.Setenv("DEPLOY_FAILS", "1")
+	stale := httptest.NewServer(http.NotFoundHandler())
+	t.Cleanup(stale.Close)
+	set(t, &publicPDF, stale.URL)
 	status, _, stderr := cv(t, "publish")
-	if status != 1 || !strings.Contains(stderr, "the website still has the old CV") {
+	if status != 1 || !strings.Contains(stderr, "doesn't have the new CV yet") {
 		t.Errorf("exit %d: %s", status, stderr)
 	}
 }

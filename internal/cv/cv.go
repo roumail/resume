@@ -16,8 +16,8 @@ import (
 const usage = `Usage:
   cv build NAME    save a PDF for one application in the export folder next to
                    this repository; nothing goes online
-  cv publish       push main, then update the public CV: its page, its
-                   released PDF and the website
+  cv publish       push main, then update the public CV: its page, its PDF
+                   and the download
   cv html          print the CV's HTML page
   cv version       print the version
 

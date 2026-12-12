@@ -4,7 +4,7 @@
 
 ```bash
 cv build jnj    # save a PDF for one application on this machine
-cv publish      # update the public CV everywhere, the website included
+cv publish      # update the public CV
 cv html         # print the HTML page
 ```
 

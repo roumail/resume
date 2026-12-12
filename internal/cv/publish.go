@@ -16,11 +16,10 @@ import (
 const (
 	toolRepo = "roumail/resume"
 	pageRepo = "roumail/markdown-cv"
-	siteRepo = "roumail/roumail.github.io"
 )
 
 var (
-	websitePDF  = "https://www.rohailtaimour.com/uploads/resume.pdf"
+	publicPDF   = "https://www.rohailtaimour.com/markdown-cv/resume.pdf"
 	deployWait  = 5 * time.Minute
 	deployRetry = 10 * time.Second
 )
@@ -49,7 +48,7 @@ func publish(stdout, stderr io.Writer) error {
 		return err
 	}
 	defer os.RemoveAll(dir)
-	if err := publishPage(page, filepath.Join(dir, "page")); err != nil {
+	if err := pushToPages(page, pdf, filepath.Join(dir, "pages")); err != nil {
 		return err
 	}
 	asset := filepath.Join(dir, "resume.pdf")
@@ -59,7 +58,7 @@ func publish(stdout, stderr io.Writer) error {
 	if _, err := output("gh", "release", "upload", "cv", "--repo", pageRepo, "--clobber", asset); err != nil {
 		return err
 	}
-	return publishOnWebsite(pdf, stdout, stderr)
+	return waitUntilLive(pdf, stdout, stderr)
 }
 
 func checkPublishable(root string) error {
@@ -109,43 +108,37 @@ func latestRelease(repo string) (string, error) {
 	return output("gh", "release", "view", "--repo", repo, "--json", "tagName", "--jq", ".tagName")
 }
 
-func publishPage(page, clone string) error {
+func pushToPages(page string, pdf []byte, clone string) error {
 	if _, err := output("git", "clone", "--quiet", "--depth", "1", "git@github.com:"+pageRepo+".git", clone); err != nil {
 		return err
 	}
 	if err := os.WriteFile(filepath.Join(clone, "index.html"), []byte(page), 0o644); err != nil {
 		return err
 	}
-	changes, err := output("git", "-C", clone, "status", "--porcelain")
-	if err != nil || changes == "" {
+	if err := os.WriteFile(filepath.Join(clone, "resume.pdf"), pdf, 0o644); err != nil {
 		return err
 	}
-	if _, err := output("git", "-C", clone, "commit", "--quiet", "-m", "Update the CV", "index.html"); err != nil {
+	if _, err := output("git", "-C", clone, "add", "index.html", "resume.pdf"); err != nil {
 		return err
 	}
-	_, err = output("git", "-C", clone, "push", "--quiet", "origin", "main")
+	// Never empty: each PDF holds the time it was made
+	if _, err := output("git", "-C", clone, "commit", "--quiet", "-m", "Update the CV"); err != nil {
+		return err
+	}
+	_, err := output("git", "-C", clone, "push", "--quiet", "origin", "main")
 	return err
 }
 
-// publishOnWebsite deploys the website's current release again, because the
-// website copies the released PDF when it deploys.
-func publishOnWebsite(pdf []byte, stdout, stderr io.Writer) error {
-	tag, err := latestRelease(siteRepo)
-	if err != nil {
-		return err
-	}
-	if _, err := output("gh", "workflow", "run", "deploy.yml", "--repo", siteRepo, "--field", "tag="+tag); err != nil {
-		return err
-	}
-	fmt.Fprintln(stderr, "Waiting for the website to serve the new CV...")
+func waitUntilLive(pdf []byte, stdout, stderr io.Writer) error {
+	fmt.Fprintln(stderr, "Waiting until the new CV is live...")
 	for deadline := time.Now().Add(deployWait); time.Now().Before(deadline); {
 		time.Sleep(deployRetry)
-		if live, err := download(fmt.Sprintf("%s?t=%d", websitePDF, time.Now().Unix())); err == nil && bytes.Equal(live, pdf) {
-			fmt.Fprintln(stdout, "Live:", websitePDF)
+		if live, err := download(fmt.Sprintf("%s?t=%d", publicPDF, time.Now().Unix())); err == nil && bytes.Equal(live, pdf) {
+			fmt.Fprintln(stdout, "Live:", publicPDF)
 			return nil
 		}
 	}
-	return fmt.Errorf("the website still has the old CV. See: gh run list --repo %s --workflow deploy.yml", siteRepo)
+	return fmt.Errorf("%s doesn't have the new CV yet. See: gh run list --repo %s", publicPDF, pageRepo)
 }
 
 func download(url string) ([]byte, error) {
