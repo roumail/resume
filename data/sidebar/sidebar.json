@@ -1,83 +1,43 @@
 {
-    "tags": {
-        "titles": [
-            "Python/R Software Engineer",
-            "Contract Data Scientist",
-            "Statistician",
-            "AI/Machine Learning Specialist"
-        ],
-        "location": "Brussels, Belgium",
-        "email": "rohail.taimour@gmail.com",
-        "website": "https://www.rohailtaimour.com",
-        "linkedin": "https://www.linkedin.com/in/rohailtaimour/",
-        "github": "https://github.com/roumail"
-    },
-    "education": [
-      {
-        "degree": "MSc in Statistics",
-        "institution": "KU Leuven, Leuven, Belgium",
-        "year": "2014-2016",
-        "comments": ["Graduated Cum Laude, Master’s thesis on continuous optimization of production processes in MATLAB"]
-      },
-      {
-        "degree": "BSc (Hons.) in Accounting and Finance",
-        "institution": "Lahore University of Management Sciences (LUMS), Lahore, Pakistan",
-        "year": "2010-2014",
-        "comments": ["Graduated with Distinction (3.6/4.0)", "Courses: Operations Research, Supply Chain, Decision analysis, Applied Probability", "Treasurer for University Adventure Society organizing hiking trips for groups of upto 300 people in North of Pakistan"]
-    }
+  "tags": {
+    "titles": [
+      "Python Software Engineer",
+      "Data Scientist"
     ],
-    "technical_competencies": [
-      {
-          "key": "Preferred python packages",
-          "value": "pandas, pymc3, kedro, scikit-learn, sktime, seaborn, pytest, click, typer"
-      },
-      {
-          "key": "OS",
-          "value": "Windows, MacOS, Linux (Redhat/Ubuntu)"
-      },
-      {
-          "key": "IDE",
-          "value": "Pycharm, VScode, Rstudio, jupyter notebooks, Azure databricks"
-      },
-      {
-          "key": "Virtualization and Containerization Tools",
-          "value": "Docker"
-      },
-      {
-          "key": "Code quality",
-          "value": "black, pre-commit, isort, typing, flake8, mypy"
-      },
-      {
-          "key": "Version Control and CI/CD Tools",
-          "value": "Git, GitHub/Azure Pipelines, GitHub CLI tools and Git flow branching"
-      },
-      {
-          "key": "Cloud platforms",
-          "value": "AWS (S3, EC2), Azure (Blob, Databricks, Pipelines)"
-      },
-      {
-          "key": "Python Packaging",
-          "value": "conda, mamba, pip, poetry"
-      },
-      {
-          "key": "Databases",
-          "value": "Postgresql, SQLite3, Neo4j, sqlalchemy"
-      },
-      {
-          "key": "Documentation and Web Development Tools",
-          "value": "Pandoc, Markdown, sphinx, CSS, HTML"
-      },
-      {
-          "key": "Model lifecycle management",
-          "value": "MLflow"
-      }
-    ],
-      "personal_details": [
-        {"key": "Nationality", "value": "Belgian, Pakistani"},
-        {"key": "Languages", "value": "English (fluent/bilingual), Urdu (Native), French (B1)"},
-        {"key": "Mobility", "value": "Driving License available, flexible for hybrid setup with up to 4 days on site"},
-        {"key": "Availability", "value": "Immediately"},
-        {"key": "Hobbies", "value": "Drumming and percussion instruments, Bouldering/Climbing, productivity, Squash, reading"}
+    "location": "Springfield, Freedonia",
+    "email": "alex.example@example.com",
+    "website": "https://example.com",
+    "linkedin": "https://example.com/linkedin",
+    "github": "https://example.com/github"
+  },
+  "education": [
+    {
+      "degree": "MSc in Statistics",
+      "institution": "University of Springfield, Freedonia",
+      "year": "2014-2016",
+      "comments": [
+        "Graduated with distinction"
       ]
-  }
-  
+    }
+  ],
+  "technical_competencies": [
+    {
+      "key": "Languages",
+      "value": "Python, R, SQL"
+    },
+    {
+      "key": "Databases",
+      "value": "PostgreSQL, SQLite"
+    }
+  ],
+  "personal_details": [
+    {
+      "key": "Languages",
+      "value": "English, Freedonian"
+    },
+    {
+      "key": "Hobbies",
+      "value": "Chess, sailing"
+    }
+  ]
+}

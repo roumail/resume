@@ -2,7 +2,6 @@ dist/
 .env
 _site/
 .sass-cache/
-!data/closeup-Photo.jpeg
 *.pdf
 .DS_Store
 __pycache__
