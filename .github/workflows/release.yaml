@@ -53,4 +53,3 @@ jobs:
           artifacts: "dist/*.tar.gz"
           # TODO: update to use proper changelog
           bodyFile: "body.md"
-          token: ${{ secrets.GH_TOKEN }}
